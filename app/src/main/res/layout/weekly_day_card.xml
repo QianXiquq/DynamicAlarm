@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/settings_card"
+    android:orientation="vertical"
+    android:padding="12dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="4dp">
+
+        <TextView
+            android:id="@+id/day_title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:accessibilityHeading="true"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="@color/ink"
+            android:textSize="18sp" />
+
+        <TextView
+            android:id="@+id/next_day_badge"
+            style="@style/MenuBadge"
+            android:text="@string/weekly_next_day"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:id="@+id/target_field"
+            style="@style/WeeklyPlanField"
+            android:layout_marginEnd="4dp">
+
+            <TextView
+                style="@style/WeeklyPlanFieldLabel"
+                android:text="@string/target_sleep_label" />
+
+            <TextView
+                android:id="@+id/day_target"
+                style="@style/WeeklyPlanFieldValue" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/latest_field"
+            style="@style/WeeklyPlanField"
+            android:layout_marginStart="4dp">
+
+            <TextView
+                style="@style/WeeklyPlanFieldLabel"
+                android:text="@string/latest_wake_label" />
+
+            <TextView
+                android:id="@+id/day_latest"
+                style="@style/WeeklyPlanFieldValue" />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="wake_alarm.xml" />
+        <exclude domain="sharedpref" path="weekly_plan.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="wake_alarm.xml" />
+        <exclude domain="sharedpref" path="weekly_plan.xml" />
+    </device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,13 @@
+.DS_Store
+.gradle/
+.kotlin/
+.idea/
+local.properties
+**/build/
+*.jks
+*.keystore
+*.p12
+keystore.properties
+/AGENTS.md
+/PROGRESS.md
+/experiments/band-probe/

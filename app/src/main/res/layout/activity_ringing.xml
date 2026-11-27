@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/ringing_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:paddingHorizontal="28dp"
+    android:paddingTop="16dp"
+    android:paddingBottom="24dp">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:text="@string/wake_up_now"
+                android:textColor="@color/hero_subtle"
+                android:textSize="21sp" />
+
+            <TextView
+                android:id="@+id/ringing_time"
+                android:layout_width="match_parent"
+                android:layout_height="114dp"
+                android:layout_marginTop="10dp"
+                android:autoSizeMaxTextSize="94sp"
+                android:autoSizeMinTextSize="32sp"
+                android:autoSizeStepGranularity="2sp"
+                android:autoSizeTextType="uniform"
+                android:fontFamily="sans-serif-light"
+                android:fontFeatureSettings="'tnum'"
+                android:gravity="center"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/leaf"
+                tools:text="07:40" />
+        </LinearLayout>
+    </ScrollView>
+
+    <Button
+        android:id="@+id/stop_ringing"
+        style="@style/AlarmAction"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/action_stop"
+        android:minHeight="76dp"
+        android:text="@string/stop_ringing"
+        android:textColor="@color/ink"
+        android:textSize="22sp" />
+</LinearLayout>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="page">#F3F6F0</color>
+    <color name="card">#FFFFFF</color>
+    <color name="ink">#182C25</color>
+    <color name="muted">#52685D</color>
+    <color name="line">#DEE8DF</color>
+    <color name="green">#205D4A</color>
+    <color name="soft_green">#E7F0E7</color>
+    <color name="selected_line">#769988</color>
+    <color name="status_on">#E0EDE3</color>
+    <color name="status_attention">#F6EBDB</color>
+    <color name="status_attention_text">#754C21</color>
+    <color name="hero_start">#214D3F</color>
+    <color name="hero_end">#17372E</color>
+    <color name="hero_subtle">#D2E4D7</color>
+    <color name="leaf">#DDF5B8</color>
+    <color name="night">#121E1A</color>
+    <color name="night_end">#20382F</color>
+    <color name="ripple_light">#33FFFFFF</color>
+    <color name="ripple_dark">#22205D4A</color>
+</resources>
