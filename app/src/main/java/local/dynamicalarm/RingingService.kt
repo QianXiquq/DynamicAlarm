@@ -23,17 +23,17 @@ class RingingService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val id = intent?.getStringExtra(EXTRA_SESSION_ID)
-        val store = WakeStore(this)
-        val active = store.read()?.takeIf { it.id == id && it.phase == Phase.RINGING }
+        // A duplicate or stale service start must leave any playing alarm alone.
+        if (ringtone != null) return START_NOT_STICKY
+        val current = WakeStore(this).read()
+        val active = intent?.wakeAttempt()?.takeIf { current?.phase == Phase.STARTING && current.attempt == it }
+        val alarm = WakeAlarm(this)
         try {
-            startForeground(NOTIFICATION_ID, notification(active?.id), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+            startForeground(NOTIFICATION_ID, notification(active), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
             if (active == null) {
                 stopSelf(startId)
                 return START_NOT_STICKY
             }
-            if (ringtone != null) return START_NOT_STICKY
-
             val sound = checkNotNull(RingtoneManager.getRingtone(this, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)))
             ringtone = sound
             sound.audioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
@@ -41,22 +41,20 @@ class RingingService : Service() {
             sound.isLooping = true
             sound.play()
             check(sound.isPlaying) { "Alarm ringtone did not start" }
-            Log.i(ALARM_TAG, "Started alarm sound")
-            handler.postDelayed({ WakeAlarm(this).stop(active.id) }, RING_LIMIT_MS)
-        } catch (error: IllegalStateException) {
-            active?.let { WakeAlarm(this).fail(it.id, error) }
-            stopSelf(startId)
-            return START_NOT_STICKY
-        } catch (error: SecurityException) {
-            active?.let { WakeAlarm(this).fail(it.id, error) }
+            check(alarm.confirmSoundStarted(active, Instant.now())) { "Could not confirm alarm playback" }
+        } catch (error: RuntimeException) {
+            if (active != null) alarm.failToStart(active, error)
+            else Log.e(ALARM_TAG, "Could not finish a stale alarm service start", error)
+            stopSound()
             stopSelf(startId)
             return START_NOT_STICKY
         }
-        active.detailsAfterSoundStarts(Instant.now())?.let(store::saveLatestWake)
+        Log.i(ALARM_TAG, "Started ${active.kind} alarm sound")
+        handler.postDelayed({ alarm.stop(active) }, RING_LIMIT_MS)
         return START_NOT_STICKY
     }
 
-    private fun notification(id: String?): Notification {
+    private fun notification(attempt: WakeAttempt?): Notification {
         val channel = NotificationChannel(CHANNEL, "闹钟响铃", NotificationManager.IMPORTANCE_HIGH).apply {
             setSound(null, null)
         }
@@ -64,20 +62,20 @@ class RingingService : Service() {
         return Notification.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle("DynamicAlarm")
-            .setContentText(if (id == null) "闹钟已结束" else "起床闹钟正在响铃")
+            .setContentText(if (attempt == null) "闹钟已结束" else "起床闹钟正在响铃")
             .setContentIntent(openMain(this))
             .setCategory(Notification.CATEGORY_ALARM)
             .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
             .setOngoing(true)
             .apply {
-                if (id != null) {
+                if (attempt != null) {
                     addAction(Notification.Action.Builder(
                         Icon.createWithResource(this@RingingService, android.R.drawable.ic_menu_close_clear_cancel),
-                        "停止响铃", stopAlarmAction(this@RingingService, id),
+                        "停止响铃", stopAlarmAction(this@RingingService, attempt),
                     ).build())
                     if (canUseFullScreen(this@RingingService)) {
-                        setFullScreenIntent(showRingingScreen(this@RingingService, id), true)
+                        setFullScreenIntent(showRingingScreen(this@RingingService, attempt), true)
                     }
                 }
             }.build()
@@ -85,9 +83,19 @@ class RingingService : Service() {
 
     override fun onDestroy() {
         handler.removeCallbacksAndMessages(null)
-        ringtone?.stop()
+        stopSound()
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
+    }
+
+    private fun stopSound() {
+        val sound = ringtone ?: return
+        ringtone = null
+        try {
+            sound.stop()
+        } catch (error: RuntimeException) {
+            Log.e(ALARM_TAG, "Could not stop alarm sound", error)
+        }
     }
 
     private companion object {

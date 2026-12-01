@@ -10,7 +10,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val alarm = WakeAlarm(context)
         when (intent.action) {
             ACTION_DELIVER -> intent.alarmTicket()?.let { alarm.deliver(it, Instant.now()) }
-            ACTION_STOP -> intent.getStringExtra(EXTRA_SESSION_ID)?.let(alarm::stop)
+            ACTION_STOP -> intent.wakeAttempt()?.let(alarm::stop)
         }
     }
 }

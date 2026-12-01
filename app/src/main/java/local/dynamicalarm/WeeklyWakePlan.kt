@@ -17,7 +17,7 @@ internal data class PlannedWake(val date: LocalDate, val plan: DayPlan, val late
 internal val DEFAULT_DAY_PLAN = DayPlan(420, LocalTime.of(8, 0))
 
 internal fun initialWeek(previous: WakeSession?, zone: ZoneId): Map<DayOfWeek, DayPlan> {
-    val initial = if (previous == null) {
+    val initial = if (previous == null || previous.isOneTime) {
         DEFAULT_DAY_PLAN
     } else {
         DayPlan(previous.targetMinutes, previous.latest.atZone(zone).toLocalTime())

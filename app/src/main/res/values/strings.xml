@@ -1,10 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">DynamicAlarm</string>
-    <string name="wake_settings">唤醒设置</string>
+    <string name="alarm_tab">闹钟</string>
+    <string name="more_tab">更多</string>
+    <string name="more_page_title">设置与记录</string>
     <string name="weekly_plan_title">每周计划</string>
     <string name="weekly_plan_hint">按起床日选用。今天的最晚时间已过时，会使用明天的计划。</string>
     <string name="weekly_plan_action">编辑每周计划</string>
+    <string name="one_time_action">只改这一次</string>
+    <string name="one_time_hint">确认后启用这一次的闹钟。</string>
+    <string name="one_time_apply">确认并启用</string>
+    <string name="one_time_date">%1$s %2$s起床</string>
+    <string name="one_time_active">本次临时设置 · %1$s · %2$s</string>
+    <string name="use_weekly_plan">改用每周计划</string>
     <string name="next_weekly_plan">下次启用 · %1$s %2$s</string>
     <string name="weekly_day_title">%1$s · %2$s</string>
     <string name="weekly_next_day">下次使用</string>
@@ -34,6 +42,8 @@
     <string name="latest_time_detail">%1$s · 最晚 %2$s</string>
     <string name="alarm_inactive">尚未启用</string>
     <string name="alarm_active">已启用</string>
+    <string name="alarm_starting">正在启动响铃</string>
+    <string name="alarm_waiting_for_latest">提前响铃失败 · 等待最晚起床时间</string>
     <string name="alarm_ringing">已触发</string>
     <string name="alarm_stopped">已停止</string>
     <string name="alarm_canceled">已取消</string>

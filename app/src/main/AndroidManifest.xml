@@ -19,6 +19,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".WeeklyPlanActivity" android:exported="false" />
+        <activity android:name=".OneTimeWakeActivity" android:exported="false" />
         <activity android:name=".PermissionsActivity" android:exported="false" />
         <activity android:name=".WakeDetailsActivity" android:exported="false" />
         <activity android:name=".RingingActivity" android:exported="false"

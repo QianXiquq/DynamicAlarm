@@ -32,9 +32,9 @@ class RingingActivity : Activity() {
         binding.root.addSystemBarPadding()
         showTime(current)
         binding.stopRinging.setOnClickListener {
-            val id = intent.getStringExtra(EXTRA_SESSION_ID) ?: return@setOnClickListener
+            val attempt = intent.wakeAttempt() ?: return@setOnClickListener
             Log.i(ALARM_TAG, "Stopped from ringing screen; locked=${getSystemService(KeyguardManager::class.java).isKeyguardLocked}")
-            WakeAlarm(this).stop(id)
+            WakeAlarm(this).stop(attempt)
             finish()
         }
     }
@@ -57,8 +57,9 @@ class RingingActivity : Activity() {
         super.onStop()
     }
 
-    private fun ringingSession(): WakeSession? = store.read()?.takeIf {
-        it.phase == Phase.RINGING && it.id == intent.getStringExtra(EXTRA_SESSION_ID)
+    private fun ringingSession(): WakeSession? {
+        val attempt = intent.wakeAttempt() ?: return null
+        return store.read()?.takeIf { it.phase == Phase.RINGING && it.attempt == attempt }
     }
 
     private fun showTime(session: WakeSession) {

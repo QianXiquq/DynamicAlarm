@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <include
+        android:id="@+id/one_time_day"
+        layout="@layout/weekly_day_card" />
+
+    <Button
+        android:id="@+id/one_time_apply"
+        style="@style/AlarmAction"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:background="@drawable/action_primary"
+        android:text="@string/one_time_apply"
+        android:textColor="@color/card" />
+
+</LinearLayout>

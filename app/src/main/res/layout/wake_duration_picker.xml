@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:baselineAligned="false"
+    android:orientation="horizontal">
+
+    <LinearLayout
+        style="@style/WakeDurationColumn"
+        android:layout_marginEnd="4dp">
+
+        <TextView
+            style="@style/WakeDurationLabel"
+            android:text="@string/duration_hours" />
+
+        <NumberPicker
+            android:id="@+id/hours"
+            style="@style/WakeDurationWheel"
+            android:contentDescription="@string/duration_hours" />
+    </LinearLayout>
+
+    <LinearLayout
+        style="@style/WakeDurationColumn"
+        android:layout_marginStart="4dp">
+
+        <TextView
+            style="@style/WakeDurationLabel"
+            android:text="@string/duration_minutes" />
+
+        <NumberPicker
+            android:id="@+id/minutes"
+            style="@style/WakeDurationWheel"
+            android:contentDescription="@string/duration_minutes" />
+    </LinearLayout>
+</LinearLayout>

@@ -21,6 +21,7 @@ internal class WakeStore(val preferences: SharedPreferences) {
             phase = Phase.valueOf(saved.getString("phase")),
             firedAt = if (saved.has("firedAt")) Instant.ofEpochMilli(saved.getLong("firedAt")) else null,
             firedKind = if (saved.has("firedKind")) AlarmKind.valueOf(saved.getString("firedKind")) else null,
+            isOneTime = saved.optBoolean("isOneTime", false),
             events = readEvents(saved),
         )
     }
@@ -56,6 +57,7 @@ internal class WakeStore(val preferences: SharedPreferences) {
         put("phase", session.phase.name)
         session.firedAt?.let { put("firedAt", it.toEpochMilli()) }
         session.firedKind?.let { put("firedKind", it.name) }
+        if (session.isOneTime) put("isOneTime", true)
         put("events", encodeEvents(session.events))
     })
 

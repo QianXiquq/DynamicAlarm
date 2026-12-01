@@ -29,7 +29,9 @@ class WakeDetailsTest {
         val store = WakeStore(preferences)
         assertTrue(store.save(fired))
         assertNull(store.readLatestWake())
-        val details = checkNotNull(store.read()?.detailsAfterSoundStarts(rangAt))
+        assertNull(store.read()?.detailsAfterSoundStarts(rangAt))
+        val ringing = checkNotNull(store.read()?.confirmSoundStarted(ticket.attempt))
+        val details = checkNotNull(ringing.detailsAfterSoundStarts(rangAt))
         assertTrue(store.saveLatestWake(details))
 
         assertEquals(
@@ -43,10 +45,36 @@ class WakeDetailsTest {
         val sleep = SleepNotice(ASLEEP, at("00:30"))
         val session = armed().withNotice(sleep, at("00:31"))
         assertEquals(at("07:30"), session.earlyTicket()?.at)
-        val fired = checkNotNull(session.acceptDelivery(session.latestTicket(), at("08:00"), false))
-        val details = fired.detailsAfterSoundStarts(at("08:00:01"))
+        val latest = session.latestTicket()
+        val fired = checkNotNull(session.acceptDelivery(latest, at("08:00"), false))
+        val details = fired.confirmSoundStarted(latest.attempt)?.detailsAfterSoundStarts(at("08:00:01"))
         assertEquals(AlarmKind.LATEST, details?.kind)
         assertEquals(listOf(sleep), details?.events)
+    }
+
+    @Test
+    fun persistedEarlyFailureLetsTheDeadlineRingAndSaveItsOwnDetails() {
+        val preferences = memoryPreferences()
+        val store = WakeStore(preferences)
+        val notice = SleepNotice(ASLEEP, at("00:30"))
+        val session = armed().withNotice(notice, at("00:31"))
+        val early = checkNotNull(session.earlyTicket())
+        val starting = checkNotNull(session.acceptDelivery(early, early.at, true))
+        val waiting = checkNotNull(starting.failToStart(early.attempt))
+        assertTrue(store.save(waiting))
+        assertNull(store.readLatestWake())
+
+        val reopened = WakeStore(preferences)
+        val restored = checkNotNull(reopened.read())
+        assertEquals(waiting, restored)
+        val latest = session.latestTicket()
+        val fallback = checkNotNull(restored.acceptDelivery(latest, latest.at, true))
+        assertNull(fallback.detailsAfterSoundStarts(latest.at))
+        val ringing = checkNotNull(fallback.confirmSoundStarted(latest.attempt))
+        val details = checkNotNull(ringing.detailsAfterSoundStarts(latest.at.plusSeconds(1)))
+        assertTrue(reopened.saveLatestWake(details))
+        assertEquals(AlarmKind.LATEST, store.readLatestWake()?.kind)
+        assertEquals(listOf(notice), store.readLatestWake()?.events)
     }
 
     @Test
@@ -55,8 +83,9 @@ class WakeDetailsTest {
         val store = WakeStore(preferences)
         val session = armed()
         assertNull(store.readLatestWake())
-        val fired = checkNotNull(session.acceptDelivery(session.latestTicket(), at("08:00"), true))
-        val details = checkNotNull(fired.detailsAfterSoundStarts(at("08:00:01")))
+        val latest = session.latestTicket()
+        val fired = checkNotNull(session.acceptDelivery(latest, at("08:00"), true))
+        val details = checkNotNull(fired.confirmSoundStarted(latest.attempt)?.detailsAfterSoundStarts(at("08:00:01")))
         assertEquals(emptyList<SleepNotice>(), details.events)
         assertTrue(store.saveLatestWake(details))
 
@@ -97,6 +126,14 @@ class WakeDetailsTest {
         val store = WakeStore(preferences)
         assertEquals(armed(), store.read())
         assertNull(store.readLatestWake())
+    }
+
+    @Test
+    fun oneTimeMarkerSurvivesReload() {
+        val preferences = memoryPreferences()
+        val temporary = armed().copy(isOneTime = true)
+        assertTrue(WakeStore(preferences).save(temporary))
+        assertEquals(temporary, WakeStore(preferences).read())
     }
 
     private fun armed() = WakeSession("session", at("00:00"), at("08:00"), 420)

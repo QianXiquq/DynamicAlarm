@@ -43,36 +43,43 @@ internal class AlarmPlatform(private val context: Context) {
     private fun ticketIntent(ticket: AlarmTicket) = Intent(context, AlarmReceiver::class.java).apply {
         action = ACTION_DELIVER
         data = alarmUri(ticket.sessionId, ticket.kind.name, ticket.at.toEpochMilli().toString())
-        putExtra(EXTRA_SESSION_ID, ticket.sessionId)
-        putExtra(EXTRA_KIND, ticket.kind.name)
+        putWakeAttempt(ticket.attempt)
         putExtra(EXTRA_AT, ticket.at.toEpochMilli())
     }
 }
 
 internal fun Intent.alarmTicket(): AlarmTicket? {
+    val attempt = wakeAttempt() ?: return null
+    val millis = getLongExtra(EXTRA_AT, 0)
+    return if (millis > 0) AlarmTicket(attempt.sessionId, attempt.kind, Instant.ofEpochMilli(millis)) else null
+}
+
+internal fun Intent.wakeAttempt(): WakeAttempt? {
     val id = getStringExtra(EXTRA_SESSION_ID) ?: return null
     val kind = AlarmKind.entries.firstOrNull { it.name == getStringExtra(EXTRA_KIND) } ?: return null
-    val millis = getLongExtra(EXTRA_AT, 0)
-    return if (millis > 0) AlarmTicket(id, kind, Instant.ofEpochMilli(millis)) else null
+    return WakeAttempt(id, kind)
 }
+
+internal fun Intent.putWakeAttempt(attempt: WakeAttempt): Intent =
+    putExtra(EXTRA_SESSION_ID, attempt.sessionId).putExtra(EXTRA_KIND, attempt.kind.name)
 
 internal fun openMain(context: Context): PendingIntent = PendingIntent.getActivity(
     context, 0, Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP),
     PendingIntent.FLAG_IMMUTABLE,
 )
 
-internal fun stopAlarmAction(context: Context, id: String): PendingIntent = PendingIntent.getBroadcast(
+internal fun stopAlarmAction(context: Context, attempt: WakeAttempt): PendingIntent = PendingIntent.getBroadcast(
     context, 0, Intent(context, AlarmReceiver::class.java).apply {
         action = ACTION_STOP
-        data = alarmUri(id, "stop")
-        putExtra(EXTRA_SESSION_ID, id)
+        data = alarmUri(attempt.sessionId, attempt.kind.name, "stop")
+        putWakeAttempt(attempt)
     }, PendingIntent.FLAG_IMMUTABLE,
 )
 
-internal fun showRingingScreen(context: Context, id: String): PendingIntent = PendingIntent.getActivity(
+internal fun showRingingScreen(context: Context, attempt: WakeAttempt): PendingIntent = PendingIntent.getActivity(
     context, 0, Intent(context, RingingActivity::class.java).apply {
-        data = alarmUri(id, "ringing")
-        putExtra(EXTRA_SESSION_ID, id)
+        data = alarmUri(attempt.sessionId, attempt.kind.name, "ringing")
+        putWakeAttempt(attempt)
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }, PendingIntent.FLAG_IMMUTABLE,
 )

@@ -17,7 +17,9 @@ class WakeSessionTest {
         val session = armed()
         assertNull(session.earlyTicket())
         assertNull(session.acceptDelivery(session.latestTicket(), at("07:59"), false))
-        assertEquals(Phase.RINGING, session.acceptDelivery(session.latestTicket(), at("08:00"), false)?.phase)
+        val starting = checkNotNull(session.acceptDelivery(session.latestTicket(), at("08:00"), false))
+        assertEquals(Phase.STARTING, starting.phase)
+        assertEquals(Phase.RINGING, starting.confirmSoundStarted(session.latestTicket().attempt)?.phase)
     }
 
     @Test
@@ -40,9 +42,49 @@ class WakeSessionTest {
     fun earlyAndLatestCallbacksCannotBothClaimTheWake() {
         val session = armed().withNotice(SleepNotice(ASLEEP, at("00:30")), at("00:30"))
         val early = checkNotNull(session.earlyTicket())
-        val ringing = checkNotNull(session.acceptDelivery(early, at("07:30"), true))
+        val starting = checkNotNull(session.acceptDelivery(early, at("07:30"), true))
+        assertNull(starting.acceptDelivery(early, at("07:30"), true))
+        val ringing = checkNotNull(starting.confirmSoundStarted(early.attempt))
         assertNull(ringing.acceptDelivery(ringing.latestTicket(), at("08:00"), true))
         assertNull(ringing.acceptDelivery(early, at("08:00"), true))
+        assertNull(ringing.copy(phase = Phase.STOPPED).acceptDelivery(ringing.latestTicket(), at("08:00"), true))
+    }
+
+    @Test
+    fun failedEarlyStartKeepsTheOriginalDeadlineAndWaitsForIt() {
+        val session = armed("08:30").withNotice(SleepNotice(ASLEEP, at("00:40")), at("00:41"))
+        val early = checkNotNull(session.earlyTicket())
+        assertEquals(at("07:40"), early.at)
+        val starting = checkNotNull(session.acceptDelivery(early, at("07:40"), true))
+        val waiting = checkNotNull(starting.failToStart(early.attempt))
+        assertEquals(Phase.WAITING_FOR_LATEST, waiting.phase)
+        assertEquals(session.latestTicket(), waiting.latestTicket())
+        assertNull(waiting.firedAt)
+        assertNull(waiting.acceptDelivery(early, at("07:41"), true))
+
+        val updated = waiting.withNotice(SleepNotice(AWAKE, at("07:45")), at("07:46"))
+        assertEquals(2, updated.events.size)
+        assertNull(updated.earlyTicket())
+        assertNull(updated.acceptDelivery(updated.latestTicket(), at("08:29"), true))
+        val fallback = checkNotNull(updated.acceptDelivery(updated.latestTicket(), at("08:30"), true))
+        assertEquals(Phase.RINGING, fallback.confirmSoundStarted(updated.latestTicket().attempt)?.phase)
+        assertEquals(Phase.FAILED, fallback.failToStart(updated.latestTicket().attempt)?.phase)
+    }
+
+    @Test
+    fun deadlineCanTakeOverAnEarlyAttemptThatNeverConfirmedPlayback() {
+        val session = armed("08:30").withNotice(SleepNotice(ASLEEP, at("00:40")), at("00:41"))
+        val early = checkNotNull(session.earlyTicket())
+        val latest = session.latestTicket()
+        assertNull(session.acceptDelivery(early, at("08:30"), true))
+        val starting = checkNotNull(session.acceptDelivery(early, at("07:40"), true))
+        val fallback = checkNotNull(starting.acceptDelivery(latest, at("08:30"), false))
+
+        assertEquals(latest.attempt, fallback.attempt)
+        assertNull(fallback.confirmSoundStarted(early.attempt))
+        assertNull(fallback.failToStart(early.attempt))
+        assertNull(fallback.acceptDelivery(latest, at("08:30"), false))
+        assertEquals(Phase.RINGING, fallback.confirmSoundStarted(latest.attempt)?.phase)
     }
 
     @Test
@@ -83,7 +125,7 @@ class WakeSessionTest {
         assertNull(recognizeSleepNotice("监测到入睡预警"))
     }
 
-    private fun armed() = WakeSession("session", at("00:00"), at("08:00"), 420)
+    private fun armed(latest: String = "08:00") = WakeSession("session", at("00:00"), at(latest), 420)
 
     private val zone = ZoneOffset.ofHours(8)
 
